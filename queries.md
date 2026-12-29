@@ -7,7 +7,7 @@ This document contains the Search Processing Language (SPL) queries used during 
 **Objective:** Check whether DNS events were successfully ingested into Splunk.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 ```
 
 **Observation:** DNS events were successfully retrieved from the main index.
@@ -17,7 +17,7 @@ index=main sourcetype=dns_logs
 **Objective:** Understand the structure and contents of the raw DNS logs.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 | head 10
 ```
 
@@ -28,7 +28,7 @@ index=main sourcetype=dns_logs
 **Objective:** List unique domain values present in the dataset.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 | table domain
 | dedup domain
 ```
@@ -40,7 +40,7 @@ index=main sourcetype=dns_logs
 **Objective:** Find the domains with the highest query counts.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 | stats count by domain
 | sort - count
 | head 20
@@ -53,7 +53,7 @@ index=main sourcetype=dns_logs
 **Objective:** Find domains with five or fewer matching events.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 | stats count by domain
 | where count <= 5
 | sort count
@@ -67,7 +67,7 @@ index=main sourcetype=dns_logs
 **Objective:** Understand the distribution of DNS record types.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 | stats count by record
 | sort - count
 ```
@@ -79,7 +79,7 @@ index=main sourcetype=dns_logs
 **Objective:** Examine the occurrence of different DNS response codes.
 
 ```spl
-index=main sourcetype=dns_logs
+index=* OR index=* sourcetype=dns_logs
 | rex field=_raw "(?<dns_response>NOERROR|NXDOMAIN|REFUSED)"
 | stats count by dns_response
 | sort - count
@@ -98,7 +98,7 @@ Repeated NXDOMAIN responses were selected for further investigation.
 **Objective:** Identify domains appearing in events containing NXDOMAIN.
 
 ```spl
-index=main sourcetype=dns_logs NXDOMAIN
+index=* OR index=* sourcetype=dns_logs NXDOMAIN
 | stats count by domain
 | sort - count
 | head 20
@@ -111,7 +111,7 @@ index=main sourcetype=dns_logs NXDOMAIN
 **Objective:** Examine individual DNS events associated with `creativecommons.org`.
 
 ```spl
-index=main sourcetype=dns_logs "NXDOMAIN" domain="creativecommons.org"
+index=* OR index=* sourcetype=dns_logs "NXDOMAIN" domain="creativecommons.org"
 | table _time domain src_ip dst_ip record _raw
 | head 10
 ```
@@ -122,10 +122,8 @@ index=main sourcetype=dns_logs "NXDOMAIN" domain="creativecommons.org"
 
 **Objective:** Examine the domains associated with a particular source IP address.
 
-Replace `YOUR_SOURCE_IP` with the source IP being investigated.
-
 ```spl
-index=main sourcetype=dns_logs src_ip="YOUR_SOURCE_IP"
+index=* OR index=* sourcetype=dns_logs src_ip="192.168.204.70"
 | stats count by domain
 | sort - count
 ```
